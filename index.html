@@ -293,7 +293,7 @@ const CONFIG = {
   allTimeBase: 547,
   backgrounds: ["bg1.jpg", "bg2.jpg", "bg3.jpg", "bg4.jpg", "bg5.jpg", "bg6.jpg", "bg7.jpg"],  
   backgroundSeconds: 8,
-  playerCountUrl: "https://ucp-tr.gta.world/player-count",
+  playerCountUrl: "https://frontend.cfx-services.net/api/servers/single/3yybopy",   // sadece tarayıcıda önizleme için; launcher ana süreçten alır
   services: [
     { name: "Forum",       url: "https://forum-tr.gta.world/" },
     { name: "UCP",         url: "https://ucp-tr.gta.world/" },
@@ -336,14 +336,24 @@ function trackPeaks(n){
   return st;
 }
 
+// Launcher içinde ana süreç (yedekli kaynaklar) kullanılır; tarayıcıda önizleme için doğrudan Cfx.re adresi denenir.
+async function getPlayers(signal){
+  if (window.launcher && window.launcher.getPlayerCount) { try { return await window.launcher.getPlayerCount(); } catch { return null; } }
+  const j = await (await fetch(CONFIG.playerCountUrl, { signal, cache: "no-store" })).json();
+  const x = j.Data || j;
+  const p = [x.selfReportedClients, x.clients, x.players].find(v => Number.isFinite(v) && v >= 0);
+  const m = [x.sv_maxclients, x.maxplayers].find(v => Number.isFinite(v) && v > 0);
+  return p === undefined ? null : { players: p, max: m || 2000 };
+}
+
 async function refresh(){
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const r = await fetch(CONFIG.playerCountUrl, { signal: ctrl.signal, cache: "no-store" });
-    const d = await r.json();
+    const d = await getPlayers(ctrl.signal);
+    if (!d) throw new Error("oyuncu sayısı alınamadı");
     $("srvText").textContent = "Aktif";
-    $("srvSub").textContent = d.players + " / " + d.maxplayers + " oyuncu";
+    $("srvSub").textContent = d.players + " / " + d.max + " oyuncu";
     setState($("srvState"), true, "");
     let got = false;
     if (CONFIG.statsUrl) {

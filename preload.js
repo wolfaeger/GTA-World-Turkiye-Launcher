@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld("launcher", {
   onGameState: (cb) => ipcRenderer.on("game-state", (_e, phase) => cb(phase)),
   onNotice: (cb) => ipcRenderer.on("notice", (_e, n) => cb(n)),
   getPlayStats: () => ipcRenderer.invoke("play-stats"),
+  getPlayerCount: () => ipcRenderer.invoke("player-count"),
   setPlayTotal: (hours) => ipcRenderer.invoke("play-set-total", hours),
   onPlayStats: (cb) => ipcRenderer.on("play-stats", (_e, s) => cb(s)),
   openFivemFolder: (name) => ipcRenderer.invoke("fivem-open-folder", name),

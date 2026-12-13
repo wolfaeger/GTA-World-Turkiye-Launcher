@@ -11,7 +11,8 @@ const CFG = {
   gameAppId: "1544924631331250178",              
   image: "gtaworld",
   imageText: "GTA World Türkiye",
-  playerCountUrl: "https://ucp-tr.gta.world/player-count",
+  serverCode: "3yybopy",                          // cfx.re/join/<kod>
+  playerTimeoutMs: 5000,                          // her oyuncu sayısı kaynağı için bekleme süresi
   joinUrl: "https://cfx.re/join/3yybopy",
   discordUrl: "https://discord.gg/gtaworldtr",
   infoLine: "forum-tr.gta.world",
@@ -124,12 +125,55 @@ function rpcClient(clientId) {
 const launcherActivity = (details) => ({ details, startTimestamp: startedAt, largeImageKey: CFG.image, largeImageText: CFG.imageText });
 
 
+// ---- Oyuncu sayısı ----
+// Kaynaklar sırayla denenir, ilk çalışan kullanılır. Cfx.re'nin herkese açık sunucu listesi UCP güncellemelerinden etkilenmez.
+const PLAYER_SOURCES = [
+  { name: "cfx", url: "https://frontend.cfx-services.net/api/servers/single/" + CFG.serverCode },
+  { name: "cfx-eski", url: "https://servers-frontend.fivem.net/api/servers/single/" + CFG.serverCode },
+  { name: "ucp", url: "https://ucp-tr.gta.world/player-count" }
+];
 let lastCount = { players: 0, max: 2000 };
+// Cfx.re biçimi { Data: { selfReportedClients, clients, sv_maxclients, lastSeen } } ve eski UCP biçimi { players, maxplayers } desteklenir.
+function parsePlayers(d, serverNowMs) {
+  if (!d || typeof d !== "object") return null;
+  const x = d.Data && typeof d.Data === "object" ? d.Data : d;
+  if (x.lastSeen && serverNowMs) {                         // sunucu listede uzun süredir görünmüyorsa veri eskidir (sunucu kapalı olabilir)
+    const seen = Date.parse(x.lastSeen);
+    if (Number.isFinite(seen) && serverNowMs - seen > 15 * 60000) return null;
+  }
+  const ok = (v, min) => Number.isFinite(v) && v >= min;
+  const players = [x.selfReportedClients, x.clients, x.players].find((v) => ok(v, 0));
+  const max = [x.sv_maxclients, x.svMaxclients, x.maxplayers, x.maxPlayers].find((v) => ok(v, 1));
+  if (players === undefined) return null;
+  return { players: Math.floor(players), max: Math.floor(max || lastCount.max) };
+}
+let countCache = { t: 0, v: null }, countInflight = null, countSrc = null, countFailing = false;
+async function getPlayerCount() {
+  if (countCache.v && Date.now() - countCache.t < 10000) return countCache.v;     // arayüz ve Discord aynı anda isterse tek istek
+  if (countInflight) return countInflight;
+  countInflight = (async () => {
+    const errs = [];
+    for (const s of PLAYER_SOURCES) {
+      try {
+        const r = await net.fetch(s.url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(CFG.playerTimeoutMs) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const v = parsePlayers(await r.json(), Date.parse(r.headers.get("date") || ""));
+        if (!v) throw new Error("veri yok ya da eski");
+        if (countSrc !== s.name || countFailing) log("oyuncu sayısı kaynağı: " + s.name + " (" + v.players + "/" + v.max + ")");
+        countSrc = s.name; countFailing = false; countCache = { t: Date.now(), v }; lastCount = v;
+        return v;
+      } catch (e) { errs.push(s.name + ": " + (e.name === "TimeoutError" ? "zaman aşımı" : e.message)); }
+    }
+    if (!countFailing) log("oyuncu sayısı alınamadı (" + errs.join("; ") + ")");     // her denemede değil, sadece durum değişince yaz
+    countFailing = true; countSrc = null; countCache = { t: 0, v: null };
+    return null;
+  })().finally(() => { countInflight = null; });
+  return countInflight;
+}
 async function updateGame() {
   if (quitting || !gameRpc) return;
   try {
-    const d = await (await net.fetch(CFG.playerCountUrl)).json();
-    lastCount = { players: d.players, max: d.maxplayers };
+    await getPlayerCount();       // başarılıysa lastCount güncellenir, değilse son bilinen değer kalır
   } catch {}
   gameRpc.set({
     details: "Oyuncu Sayısı: " + lastCount.players + "/" + lastCount.max,
@@ -314,6 +358,7 @@ function updateSettings(patch, notifyWindow) {
   return settings;
 }
 ipcMain.handle("play-stats", () => playStats());
+ipcMain.handle("player-count", () => getPlayerCount());
 // UCP'deki "Toplam Aktivite" saatini girer (örn. "1610.6", "1610,6 saat"). Boş bırakılırsa sadece launcher'ın ölçtüğü süre kullanılır.
 ipcMain.handle("play-set-total", (_e, v) => {
   const s = (v == null ? "" : String(v)).trim().replace(/\s*(saat|sa|h)\.?$/i, "").replace(",", ".").trim();
