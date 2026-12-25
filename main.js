@@ -1,5 +1,6 @@
-const { app, BrowserWindow, ipcMain, shell, net, Tray, Menu, nativeImage, desktopCapturer } = require("electron");
+const { app, BrowserWindow, ipcMain, shell, net, Tray, Menu, nativeImage, desktopCapturer, clipboard } = require("electron");
 const path = require("path");
+const os = require("os");
 const fs = require("fs");
 const { exec, spawn } = require("child_process");
 const { Client: RpcClient } = require("@xhayper/discord-rpc");
@@ -345,6 +346,17 @@ function closeWindowKeepRpc() {
 }
 
 ipcMain.handle("app-version", () => app.getVersion());
+// Hakkında penceresi: sürüm ve sistem bilgisi (destek için), panoya kopyalama
+ipcMain.handle("app-info", () => ({
+  version: app.getVersion(), packaged: app.isPackaged,
+  electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node,
+  os: os.type() + " " + os.release(), arch: process.arch
+}));
+ipcMain.handle("copy-text", (_e, text) => {
+  if (typeof text !== "string") return false;
+  clipboard.writeText(text.slice(0, 2000));
+  return true;
+});
 
 ipcMain.handle("settings-get", () => settings);
 function updateSettings(patch, notifyWindow) {

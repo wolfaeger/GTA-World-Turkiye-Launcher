@@ -136,6 +136,16 @@ body{background:transparent;color:var(--text);font-family:"Segoe UI",system-ui,s
 .toast{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:55;display:flex;gap:12px;align-items:flex-start;max-width:min(440px,52%);padding:12px 14px;border-radius:14px;background:rgba(44,16,18,.92);border:1px solid rgba(229,34,43,.55);color:#fff;font-size:13.5px;line-height:1.45;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .toast button{flex:none;background:none;border:0;color:#d8b4b6;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
 .toast button:hover{color:#fff}
+.abtn{display:flex;gap:8px;flex:none;align-items:center}
+.sheet a.tab{display:inline-block;color:var(--text);text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+#aboutMsg:empty{display:none}
+#aboutSys{max-width:none;font-feature-settings:"calt" 0}
+.dev{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:#cfd7e6}
+.dev b{letter-spacing:.2px}
+.spark{flex:none;width:18px;height:18px;fill:var(--accent);filter:drop-shadow(0 0 6px rgba(245,165,36,.65));animation:sparkle 2.4s ease-in-out infinite}
+@keyframes sparkle{0%,100%{transform:scale(1) rotate(0);opacity:.9}50%{transform:scale(1.18) rotate(12deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.spark{animation:none}}
 .set{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0}
 .set+.set{border-top:1px solid rgba(255,255,255,.1)}
 .set b{display:block;font-size:14px;color:var(--text);font-weight:600}
@@ -160,6 +170,7 @@ body{background:transparent;color:var(--text);font-family:"Segoe UI",system-ui,s
 <main class="app">
   <div class="win">
     <a class="dc" href="https://discord.gg/gtaworldtr" target="_blank" rel="noopener" title="Discord'a katıl" aria-label="Discord'a katıl"><img src="data:image/png;base64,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" alt="Discord"></a>
+    <button class="winbtn" id="btnAbout" title="Hakkında" aria-label="Hakkında"><svg viewBox="0 0 24 24" style="stroke-width:2;stroke-linecap:round;width:16px;height:16px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
     <button class="winbtn" id="btnSettings" title="Ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" style="stroke-width:2;stroke-linejoin:round;width:16px;height:16px"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="winbtn" id="btnMin" title="Aşağı al" aria-label="Aşağı al"><svg viewBox="0 0 14 14"><path d="M2 10h10"/></svg></button>
     <button class="winbtn x" id="btnClose" title="Kapat" aria-label="Kapat"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
@@ -274,6 +285,28 @@ body{background:transparent;color:var(--text);font-family:"Segoe UI",system-ui,s
       <div class="set"><div><b>Kayıt dosyası</b><small>Sorun bildirirken yetkililere göndermek için launcher.log dosyasını gösterir.</small></div><button class="tab" type="button" id="openLog">Klasörde göster</button></div>
       <div class="set"><div><b>Ayarları sıfırla</b><small>Tüm ayarlar varsayılan değerlere döner.</small></div><button class="tab" type="button" id="resetSettings">Sıfırla</button></div>
       <div class="msg" id="maintMsg" role="status"></div>
+    </div>
+  </div>
+  <div class="modal" id="about" hidden>
+    <div class="sheet" role="dialog" aria-label="Hakkında">
+      <button class="winbtn x gx" id="aboutClose" aria-label="Kapat"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+      <h2>GTA World Türkiye Launcher</h2>
+
+      <h3>Sürüm</h3>
+      <div class="set"><div><b id="aboutVer">—</b><small id="aboutUpd">Sürüm kontrolü henüz yapılmadı.</small></div><div class="abtn"><button class="tab" id="aboutCheck" type="button">Sürüm kontrolü yap</button><button class="tab on" id="aboutApply" type="button" hidden>Şimdi güncelle</button></div></div>
+
+      <h3>Bağlantılar</h3>
+      <div class="links">
+        <a class="tab" href="https://github.com/wolfaeger/GTA-World-Turkiye-Launcher" target="_blank" rel="noopener">GitHub sayfası</a>
+        <a class="tab" href="https://github.com/wolfaeger/GTA-World-Turkiye-Launcher/releases" target="_blank" rel="noopener">Sürüm notları</a>
+        <a class="tab" href="https://github.com/wolfaeger/GTA-World-Turkiye-Launcher/issues" target="_blank" rel="noopener">Sorun bildir</a>
+      </div>
+
+      <h3>Destek bilgisi</h3>
+      <div class="set"><div><b>Sistem bilgisi</b><small id="aboutSys">—</small></div><button class="tab" id="aboutCopy" type="button">Kopyala</button></div>
+      <div class="msg" id="aboutMsg" role="status"></div>
+
+      <div class="dev"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg><span>Geliştirici:</span><a href="https://github.com/wolfaeger" target="_blank" rel="noopener"><b>wolfaeger</b></a></div>
     </div>
   </div>
   <div class="toast" id="toast" role="alert" hidden><span id="toastText"></span><button id="toastClose" type="button" aria-label="Kapat">×</button></div>
@@ -429,7 +462,7 @@ const guide = $("guide");
 $("guideBtn").onclick = () => { guide.hidden = false; };
 $("guideClose").onclick = () => { guide.hidden = true; };
 guide.addEventListener("click", e => { if (e.target === guide) guide.hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { guide.hidden = true; settingsPanel.hidden = true; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { guide.hidden = true; settingsPanel.hidden = true; aboutPanel.hidden = true; } });
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
   document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== t.dataset.p);
@@ -501,6 +534,66 @@ settingsPanel.querySelectorAll(".seg").forEach(g => g.querySelectorAll(".tab").f
 $("btnSettings").onclick = () => { guide.hidden = true; say(""); paintSettings(); settingsPanel.hidden = false; };
 $("settingsClose").onclick = () => { settingsPanel.hidden = true; };
 settingsPanel.addEventListener("click", e => { if (e.target === settingsPanel) settingsPanel.hidden = true; });
+
+// ---------- Hakkında ----------
+const aboutPanel = $("about");
+let aboutInfo = null, aboutBusy = false;
+const sayAbout = t => { $("aboutMsg").textContent = t || ""; };
+const aboutStatus = t => { $("aboutUpd").textContent = t; };
+function sysSummary(){
+  const i = aboutInfo; if (!i) return "Bilgi alınamadı.";
+  return "Electron " + i.electron + " · Chromium " + String(i.chrome).split(".")[0] + " · " + i.os + " " + i.arch;
+}
+function supportText(){
+  const i = aboutInfo || {};
+  return ["GTA World Türkiye Launcher " + $("ver").textContent + (i.packaged === false ? " (geliştirme sürümü)" : ""), "Sistem: " + (i.os || "?") + " " + (i.arch || ""), "Electron " + i.electron + " · Chromium " + i.chrome + " · Node " + i.node].join("\n");
+}
+async function openAbout(){
+  guide.hidden = true; settingsPanel.hidden = true; sayAbout("");
+  $("aboutVer").textContent = $("ver").textContent + (aboutInfo && aboutInfo.packaged === false ? " (geliştirme sürümü)" : "");
+  aboutPanel.hidden = false;
+  if (api && api.appInfo && !aboutInfo) { try { aboutInfo = await api.appInfo(); } catch {} }
+  $("aboutVer").textContent = $("ver").textContent + (aboutInfo && aboutInfo.packaged === false ? " (geliştirme sürümü)" : "");
+  $("aboutSys").textContent = sysSummary();
+}
+$("btnAbout").onclick = openAbout;
+$("aboutClose").onclick = () => { aboutPanel.hidden = true; };
+aboutPanel.addEventListener("click", e => { if (e.target === aboutPanel) aboutPanel.hidden = true; });
+
+// Elle sürüm kontrolü: sonucu gösterir, kurulum için "Şimdi güncelle" ile onay ister
+$("aboutCheck").onclick = async () => {
+  if (aboutBusy) return;
+  if (!(api && api.checkUpdate)) return aboutStatus("Bu özellik sadece launcher uygulamasında çalışır.");
+  if (updatingUi) return aboutStatus("Güncelleme zaten indiriliyor…");
+  aboutBusy = true; $("aboutApply").hidden = true;
+  $("aboutCheck").disabled = true; $("aboutCheck").textContent = "Kontrol ediliyor…"; aboutStatus("Güncellemeler kontrol ediliyor…");
+  let r = null; try { r = await api.checkUpdate(); } catch { r = { state: "error" }; }
+  aboutBusy = false; $("aboutCheck").disabled = false; $("aboutCheck").textContent = "Sürüm kontrolü yap";
+  if (r.state === "current") { aboutStatus("Launcher güncel, en son sürümü kullanıyorsun."); updStatus("ok", "Güncel"); }
+  else if (r.state === "dev") aboutStatus("Geliştirme sürümü: güncelleme kontrolü yapılmaz.");
+  else if (r.state === "new") {
+    const v = "v" + String(r.version).replace(/^v/i, "");
+    if (inGame || connectingUi) aboutStatus("Yeni sürüm var: " + v + ". Oyun açıkken güncellenmez, oyunu kapatınca tekrar dene.");
+    else { aboutStatus("Yeni sürüm var: " + v + "."); $("aboutApply").disabled = false; $("aboutApply").hidden = false; }
+  } else aboutStatus("Kontrol yapılamadı. İnternet bağlantını kontrol edip tekrar dene.");
+};
+$("aboutApply").onclick = async () => {
+  if (updatingUi || inGame || connectingUi) return;
+  setUpdating(true); $("aboutApply").disabled = true; $("aboutCheck").disabled = true;
+  aboutStatus("Güncelleme indiriliyor…"); updStatus("warn", "Yeni güncelleme geldi, launcher güncelleniyor.");
+  let res = null; try { res = await api.applyUpdate(); } catch {}
+  if (res && (res.ok || res.opened)) {                          // indirildi: uygulama birazdan kendini yeniden başlatır
+    aboutStatus("Güncelleme yüklendi, launcher yeniden başlatılıyor…"); updStatus("ok", "Güncelleme yüklendi, launcher yeniden başlatılıyor."); return;
+  }
+  setUpdating(false); $("aboutApply").disabled = false; $("aboutCheck").disabled = false;
+  aboutStatus("Güncelleme yapılamadı, daha sonra tekrar dene."); updStatus("warn", "Güncelleme yapılamadı, daha sonra tekrar deneyin.");
+};
+$("aboutCopy").onclick = async () => {
+  let ok = false;
+  if (api && api.copyText) { try { ok = await api.copyText(supportText()); } catch {} }
+  else { try { await navigator.clipboard.writeText(supportText()); ok = true; } catch {} }
+  sayAbout(ok ? "Destek bilgisi panoya kopyalandı." : "Kopyalanamadı.");
+};
 
 $("folderBtns").querySelectorAll(".tab").forEach(b => b.onclick = async () => {
   if (!(api && api.openFivemFolder)) return say("Bu özellik sadece launcher uygulamasında çalışır.");
